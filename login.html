@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Thunder28King v2.0 - Secure Access</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #000;
+      font-family: 'Share Tech Mono', monospace;
+      color: #00ffcc;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.3;
+    }
+    .container {
+      text-align: center;
+      z-index: 1;
+    }
+    .neon-box {
+      background-color: #000000cc;
+      border: 2px solid #00ffcc;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 30px #00ffcc, inset 0 0 10px #00ffcc;
+      width: 400px;
+      max-width: 90%;
+      margin: auto;
+      animation: pulse 2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 30px #00ffcc, inset 0 0 10px #00ffcc; }
+      50% { box-shadow: 0 0 50px #00ffcc, inset 0 0 15px #00ffcc; }
+      100% { box-shadow: 0 0 30px #00ffcc, inset 0 0 10px #00ffcc; }
+    }
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      color: #00ffff;
+      text-shadow: 0 0 15px #00ffff, 0 0 30px #00ffff;
+      margin-bottom: 25px;
+      font-size: 2.2em;
+    }
+    h1 span {
+      color: #ff00ff;
+      text-shadow: 0 0 15px #ff00ff;
+    }
+    input, button {
+      width: 100%;
+      padding: 15px;
+      margin: 12px 0;
+      background: #000;
+      border: 1px solid #00ffcc;
+      color: #00ffcc;
+      font-family: 'Share Tech Mono', monospace;
+      border-radius: 5px;
+      transition: all 0.3s ease;
+    }
+    input:focus, button:focus {
+      outline: none;
+      box-shadow: 0 0 10px #00ffcc;
+    }
+    button {
+      background: linear-gradient(45deg, #00ffcc, #00ffff);
+      color: #000;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    button:hover {
+      background: linear-gradient(45deg, #00ffff, #ff00ff);
+      color: #000;
+      cursor: pointer;
+      transform: translateY(-2px);
+    }
+    .popup, .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.95);
+      color: #00ff00;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .popup pre {
+      white-space: pre-wrap;
+      text-align: left;
+      padding: 25px;
+      font-size: 18px;
+      background: #000;
+      border: 1px solid #00ff00;
+      border-radius: 5px;
+      box-shadow: 0 0 20px #00ff00;
+      max-width: 90%;
+    }
+    .modal-box {
+      background: #000;
+      border: 2px solid #00ffcc;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 30px #00ffcc;
+      width: 400px;
+      max-width: 90%;
+      text-align: center;
+      position: relative;
+      animation: modalFadeIn 0.5s ease;
+    }
+    @keyframes modalFadeIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: transparent;
+      color: #00ffcc;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+    .close-btn:hover {
+      color: #ff00ff;
+    }
+    @media (max-width: 500px) {
+      .neon-box, .modal-box {
+        width: 90%;
+        padding: 20px;
+      }
+      h1 { font-size: 1.8em; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="particleCanvas"></canvas>
+<div class="container">
+  <div class="neon-box">
+    <h1>🔐 FalzzHacks <span>v1.0</span></h1>
+    <button onclick="openModal('loginModal')">Login</button>
+    <button onclick="openModal('signupModal')">Sign Up</button>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('loginModal')">×</button>
+    <h2>Secure Login</h2>
+    <input type="text" id="loginUsername" placeholder="Username">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <button onclick="loginUser()">Login</button>
+  </div>
+</div>
+
+<!-- Signup Modal -->
+<div class="modal" id="signupModal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('signupModal')">×</button>
+    <h2>Create Account</h2>
+    <input type="text" id="signupUsername" placeholder="New Username">
+    <input type="password" id="signupPassword" placeholder="New Password">
+    <button onclick="signupUser()">Sign Up</button>
+  </div>
+</div>
+
+<!-- Terminal Popup -->
+<div class="popup" id="terminalPopup">
+  <pre id="terminalOutput"></pre>
+</div>
+
+<script>
+function showTerminalPopup(success, callback) {
+  const popup = document.getElementById("terminalPopup");
+  const output = document.getElementById("terminalOutput");
+  popup.style.display = "flex";
+  output.textContent = "Initializing secure access...\n";
+  setTimeout(() => {
+    output.textContent += "Connecting to FalzzHacks v1.0 secure node...\n";
+    setTimeout(() => {
+      output.textContent += "Verifying credentials...\n";
+      setTimeout(() => {
+        if (success) {
+          output.textContent += "✔ Access granted. Loading secure dashboard...";
+          setTimeout(() => {
+            popup.style.display = "none";
+            callback();
+          }, 2000);
+        } else {
+          output.textContent += "❌ Access denied. Invalid credentials.";
+          setTimeout(() => popup.style.display = "none", 3000);
+        }
+      }, 1000);
+    }, 1000);
+  }, 1000);
+}
+
+function openModal(id) {
+  document.getElementById(id).style.display = 'flex';
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+function loginUser() {
+  const username = document.getElementById("loginUsername").value;
+  const password = document.getElementById("loginPassword").value;
+
+  fetch("https://thunderbackend.onrender.com/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password })
+  })
+  .then(async res => {
+    const contentType = res.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) {
+      const text = await res.text();
+      throw new Error(text);
+    }
+    return res.json();
+  })
+  .then(data => {
+    if (data.success) {
+      localStorage.setItem("username", data.userId);
+      showTerminalPopup(true, () => window.location.href = "dashboard.html");
+    } else {
+      showTerminalPopup(false);
+    }
+  })
+  .catch(err => alert("⚠️ Login error: " + err.message));
+}
+
+function signupUser() {
+  const username = document.getElementById("signupUsername").value;
+  const password = document.getElementById("signupPassword").value;
+
+  fetch("https://thunderbackend.onrender.com/signup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password })
+  })
+  .then(async res => {
+    const contentType = res.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) {
+      const text = await res.text();
+      throw new Error(text);
+    }
+    return res.json();
+  })
+  .then(data => {
+    if (data.success) {
+      alert("✅ Sign up successful. Please log in.");
+      closeModal('signupModal');
+    } else {
+      alert("❌ " + data.message);
+    }
+  })
+  .catch(err => alert("⚠️ Signup error: " + err.message));
+}
+
+// Particle Background Animation
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+const particleCount = 100;
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 2 + 1;
+    this.speedX = Math.random() * 0.5 - 0.25;
+    this.speedY = Math.random() * 0.5 - 0.25;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.size > 0.2) this.size -= 0.01;
+    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+    if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+  }
+  draw() {
+    ctx.fillStyle = '#00ffcc';
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function initParticles() {
+  for (let i = 0; i < particleCount; i++) {
+    particles.push(new Particle());
+  }
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let particle of particles) {
+    particle.update();
+    particle.draw();
+    if (particle.size <= 0.2) {
+      particles.splice(particles.indexOf(particle), 1);
+      particles.push(new Particle());
+    }
+  }
+  requestAnimationFrame(animateParticles);
+}
+
+initParticles();
+animateParticles();
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>

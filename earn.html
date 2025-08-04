@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Earn Rewards - 28King</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    body { background: #000; color: #00ffcc; font-family: 'Share Tech Mono', monospace; padding: 20px; }
+    h1 { text-align: center; font-size: 2rem; margin-bottom: 20px; }
+    .task { border: 2px solid #00ffcc; padding: 20px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 0 10px #00ffcc; }
+    .task h2 { margin-bottom: 10px; font-size: 1.2rem; }
+    .task input, .task button { width: 100%; padding: 10px; margin-top: 8px; background: black; color: #0f0; border: 2px solid #00ffcc; }
+    .task button { cursor: pointer; color: #00ffcc; background: transparent; }
+    .task button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .timer { font-size: 0.9rem; color: yellow; margin-top: 8px; }
+    .notify { background: #0f0; color: #000; padding: 10px; text-align: center; display: none; font-weight: bold; margin-bottom: 20px; border-radius: 6px; }
+    .notify.error { background: red; color: #fff; }
+    .back-btn, .refresh-btn { text-align: center; margin-top: 20px; }
+    .back-btn button, .refresh-btn button {
+      background: #00ffcc; color: black; padding: 10px 20px; border: none; cursor: pointer; margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📋 Earn Rewards - Complete Tasks</h1>
+  <div class="refresh-btn"><button onclick="loadTasks()">🔄 Refresh Tasks</button></div>
+  <div class="notify" id="notify"></div>
+  <div id="tasks"></div>
+  <div class="back-btn"><button onclick="window.location.href='dashboard.html'">🔙 Back to Dashboard</button></div>
+ <div class="ad-tips">
+    🧠 <strong>Lost money gambling or trading online?</strong> You're not alone. Every day, thousands of US users suffer from crypto frauds, casino losses, and high-risk trading failures.<br><br>
+
+    🛡️ <strong>Good news:</strong> There are now verified <strong>loss recovery programs in the USA</strong> that specialize in helping people <strong>recover funds from online gambling sites, crypto exchanges, and fake brokers</strong>.<br><br>
+
+    ✅ Services like <strong>gambling loss insurance</strong> and <strong>fraud protection platforms</strong> are legally available in many US states. These programs offer real solutions to <strong>get your money back from online casinos</strong> and even recover lost Bitcoin or Ethereum through secure protocols.<br><br>
+
+    💸 Don’t fall for scams again. Learn how to:
+    <ul>
+      <li>🧾 File a gambling loss claim in the US</li>
+      <li>🪙 Recover stolen crypto or blocked casino withdrawals</li>
+      <li>📊 Use AI-based investment insurance for risk control</li>
+      <li>🔒 Secure your future bets using loss-proof tools</li>
+    </ul>
+
+    🎁 Want to try safer options? Join our <strong>daily giveaways</strong> or complete tasks to earn coins and access real resources for <strong>loss recovery, refund help, and online risk protection</strong>.<br><br>
+
+    📍 Available for users in the United States. No upfront cost. <strong>Start protecting your digital wallet today.</strong>
+  </div>
+<script>
+const userId = localStorage.getItem("username");
+if (!userId) {
+  alert("User not logged in. Redirecting to login page.");
+  window.location.href = "index.html";
+}
+
+const backend = "https://simple-5t01.onrender.com";
+const taskContainer = document.getElementById("tasks");
+const notify = document.getElementById("notify");
+let timers = {};
+
+function showNotification(msg, isError = false) {
+  notify.textContent = msg;
+  notify.classList.toggle("error", isError);
+  notify.style.display = "block";
+  setTimeout(() => notify.style.display = "none", 4000);
+}
+
+async function checkTaskStatus(taskIndex) {
+  const res = await fetch(`${backend}/get-task-status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId, taskIndex })
+  });
+  return await res.json();
+}
+
+async function submitTask(taskIndex) {
+  const input = document.getElementById(`input-${taskIndex}`);
+  const url = input.value.trim();
+  if (!url.startsWith("http")) return alert("Please enter a valid link!");
+
+  const btn = document.getElementById(`btn-${taskIndex}`);
+  const now = new Date();
+  const lockUntil = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Waiting for approval...";
+  input.disabled = true;
+
+  startCountdown(lockUntil, taskIndex, true);
+
+  await fetch(`${backend}/submit-task`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId, taskIndex, url })
+  });
+
+  showNotification(`✅ Task ${taskIndex} submitted!`);
+}
+
+function startCountdown(lockUntil, taskIndex, wasApproved = false) {
+  const timeDiv = document.getElementById(`timer-${taskIndex}`);
+  const btn = document.getElementById(`btn-${taskIndex}`);
+  const input = document.getElementById(`input-${taskIndex}`);
+
+  function update() {
+    const now = new Date().getTime();
+    const unlockTime = new Date(lockUntil).getTime();
+    const diff = unlockTime - now;
+
+    if (diff > 0) {
+      const mins = Math.floor(diff / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      timeDiv.innerText = `⏳ Unlocks in: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (wasApproved) {
+        btn.textContent = `✅ Approved (${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')})`;
+      }
+    } else {
+      clearInterval(timers[taskIndex]);
+
+      checkTaskStatus(taskIndex).then(status => {
+        if (status.approved) {
+          btn.disabled = false;
+          input.disabled = false;
+          btn.textContent = "Resubmit Task";
+          timeDiv.innerText = "";
+        } else {
+          btn.disabled = true;
+          input.disabled = true;
+          btn.textContent = "⏳ Waiting for approval...";
+          timeDiv.innerText = "✅ Timer complete. Waiting admin approval...";
+        }
+      });
+    }
+  }
+
+  update();
+  timers[taskIndex] = setInterval(update, 1000);
+}
+
+async function loadTasks() {
+  taskContainer.innerHTML = "";
+  for (let i = 1; i <= 5; i++) {
+    let status;
+    try {
+      status = await checkTaskStatus(i);
+      console.log(`Task ${i} status:`, status);
+    } catch (e) {
+      console.error(`Error loading task ${i}`, e);
+      continue;
+    }
+
+    const taskDiv = document.createElement("div");
+    taskDiv.className = "task";
+    taskDiv.innerHTML = `
+      <h2>Task ${i}</h2>
+      <p>📌 Click on the image below, copy the URL, paste here and get 20 coins instantly!</p>
+      <input type="url" id="input-${i}" placeholder="Paste link here">
+      <button id="btn-${i}">Submit Task</button>
+      <div class="timer" id="timer-${i}"></div>
+    `;
+    taskContainer.appendChild(taskDiv);
+
+    const btn = document.getElementById(`btn-${i}`);
+    const input = document.getElementById(`input-${i}`);
+
+    if (status.submitted) {
+      input.disabled = true;
+      btn.disabled = true;
+
+      if (status.approved) {
+        if (status.lockUntil) {
+          startCountdown(status.lockUntil, i, true);
+        } else {
+          btn.textContent = "✅ Approved";
+          btn.disabled = true;
+          input.disabled = true;
+        }
+      } else if (status.rejected) {
+        btn.textContent = "❌ Rejected. Resubmit";
+        btn.disabled = false;
+        input.disabled = false;
+      } else {
+        btn.textContent = "⏳ Waiting for approval...";
+      }
+    }
+
+    if (status.lockUntil) {
+      startCountdown(status.lockUntil, i, status.approved);
+    }
+
+    btn.addEventListener("click", () => submitTask(i));
+  }
+}
+
+loadTasks();
+</script>
+</body>
+</html>

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FalzzHacks CyberHub v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ER9Q7K4VVE"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4402744853742741" crossorigin="anonymous"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ER9Q7K4VVE');
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Share Tech Mono', monospace;
+    }
+    body {
+      background: url('https://i.imgur.com/3kXzY9W.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #00ffcc;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      opacity: 0.2;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 16, 0.85);
+      z-index: -1;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    h1 {
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.2rem;
+      margin-bottom: 25px;
+      text-shadow: 0 0 15px #0ff, 0 0 30px #00ffcc, 0 0 45px #00ffcc;
+      animation: neon 1.5s ease-in-out infinite alternate;
+    }
+    h1 span {
+      color: #ff00ff;
+      text-shadow: 0 0 15px #ff00ff;
+    }
+    @keyframes neon {
+      from { text-shadow: 0 0 10px #0ff, 0 0 20px #00ffcc, 0 0 30px #00ffcc; }
+      to { text-shadow: 0 0 20px #0ff, 0 0 30px #00ffcc, 0 0 40px #00ffcc; }
+    }
+    .balance-bar {
+      text-align: center;
+      font-size: 1.3rem;
+      margin-bottom: 30px;
+      color: #0f0;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 20px #0f0;
+      animation: pulse 2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 20px #0f0; }
+      50% { box-shadow: 0 0 30px #0f0; }
+      100% { box-shadow: 0 0 20px #0f0; }
+    }
+    .menu, .back-btn, .tools {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 25px 0;
+      flex-wrap: wrap;
+    }
+    .menu button, .back-btn button, .tools button {
+      background: linear-gradient(45deg, #00ffcc, #00ffff);
+      border: none;
+      padding: 15px 30px;
+      color: #000;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 0 15px #00ffcc;
+      transition: all 0.3s ease;
+      border-radius: 8px;
+      text-transform: uppercase;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .menu button:hover, .back-btn button:hover, .tools button:hover {
+      background: linear-gradient(45deg, #00ffff, #ff00ff);
+      box-shadow: 0 0 25px #00ffcc;
+      transform: translateY(-3px);
+    }
+    .game-view {
+      display: none;
+      padding: 40px;
+      border: 2px solid #00ffcc;
+      box-shadow: 0 0 30px #00ffcc;
+      margin-bottom: 30px;
+      border-radius: 12px;
+      background: rgba(0, 0, 16, 0.9);
+      animation: modalFadeIn 0.5s ease;
+    }
+    @keyframes modalFadeIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .predict-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 15px 50px;
+      font-size: 1.6rem;
+      background: linear-gradient(45deg, #00ffcc, #00ffff);
+      border: none;
+      color: #000;
+      text-transform: uppercase;
+      box-shadow: 0 0 30px #00ffcc;
+      transition: all 0.3s ease;
+      font-family: 'Orbitron', sans-serif;
+      border-radius: 8px;
+    }
+    .predict-btn:hover:not(:disabled) {
+      background: linear-gradient(45deg, #00ffff, #ff00ff);
+      box-shadow: 0 0 40px #00ffcc;
+      transform: translateY(-3px);
+    }
+    .predict-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .predict-btn::after {
+      content: attr(data-timer);
+      position: absolute;
+      top: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1rem;
+      color: #0f0;
+      text-shadow: 0 0 5px #0f0;
+    }
+    input[type=range] {
+      width: 100%;
+      height: 16px;
+      border-radius: 12px;
+      background: linear-gradient(to right, #ff073a 0%, #ff073a 49.9%, #00ff00 50%, #00ff00 100%);
+      outline: none;
+      margin: 25px 0;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      background: #00ffcc;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #000;
+      -webkit-appearance: none;
+      box-shadow: 0 0 12px #00ffcc;
+    }
+    select {
+      background: #000;
+      border: 2px solid #00ffcc;
+      color: #00ffcc;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .multiplier-output {
+      font-size: 2.2rem;
+      text-align: center;
+      margin: 25px 0;
+      text-shadow: 0 0 12px #0f0;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 70px);
+      gap: 12px;
+      justify-content: center;
+      margin-top: 25px;
+    }
+    .tile {
+      width: 70px;
+      height: 70px;
+      border: 2px solid #00ffcc;
+      background: rgba(0, 0, 16, 0.8);
+      color: #00ffcc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      border-radius: 8px;
+    }
+    .tile.safe {
+      background: #00ffcc;
+      color: black;
+      box-shadow: 0 0 20px #00ffcc;
+      transform: scale(1.15);
+    }
+    .tools h3 {
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+      text-shadow: 0 0 12px #0ff;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .plane-animation {
+      font-size: 3rem;
+      text-align: center;
+      animation: fly 2s linear forwards;
+      text-shadow: 0 0 20px #00ffcc;
+    }
+    @keyframes fly {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-80px); opacity: 0.6; }
+    }
+    .cups-container {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      margin: 30px 0;
+    }
+    .cup-wrapper {
+      position: relative;
+      width: 100px;
+      height: 120px;
+      transition: transform 0.3s ease-in-out;
+    }
+    .cup-img {
+      width: 100px;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 0 20px #ff0;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .cup-img:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 30px #ff0;
+    }
+    .cup-img.revealed {
+      transform: scale(1.25);
+      box-shadow: 0 0 35px #fff700;
+    }
+    .ball {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 30px;
+      display: none;
+    }
+    .cup-wrapper.revealed .ball {
+      display: block;
+    }
+    .cup-wrapper.shuffling {
+      animation: shuffle 1.5s ease-in-out;
+    }
+    @keyframes shuffle {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(40px); }
+      50% { transform: translateX(-40px); }
+      75% { transform: translateX(20px); }
+      100% { transform: translateX(0); }
+    }
+    .glitch {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .glitch::before, .glitch::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 204, 0.15) 2px, rgba(0, 255, 204, 0.15) 4px);
+      opacity: 0.4;
+      animation: glitch-scan 2.5s infinite linear;
+    }
+    .glitch::after {
+      animation-delay: 1.25s;
+    }
+    @keyframes glitch-scan {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(100%); }
+    }
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #000;
+      color: #0f0;
+      border: 2px solid #00ffcc;
+      padding: 40px;
+      z-index: 9999;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 0 30px #00ffcc;
+      animation: modalFadeIn 0.5s ease;
+    }
+    .popup button {
+      background: linear-gradient(45deg, #00ffcc, #00ffff);
+      color: #000;
+      border: none;
+      padding: 12px 25px;
+      margin: 12px 0;
+      font-family: 'Orbitron', sans-serif;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .popup button:disabled {
+      background: #333;
+      color: #666;
+      cursor: not-allowed;
+    }
+    .popup button:hover:not(:disabled) {
+      background: linear-gradient(45deg, #00ffff, #ff00ff);
+      box-shadow: 0 0 20px #00ffcc;
+    }
+    .ad-tips {
+      background: rgba(0, 0, 16, 0.9);
+      border: 2px solid #00ffcc;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 30px;
+      box-shadow: 0 0 20px #00ffcc;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2.2rem;
+      }
+      .balance-bar {
+        font-size: 1.1rem;
+      }
+      .game-view {
+        padding: 20px;
+      }
+      .grid {
+        grid-template-columns: repeat(4, 60px);
+      }
+      .tile {
+        width: 60px;
+        height: 60px;
+      }
+      .cup-wrapper {
+        width: 80px;
+        height: 100px;
+      }
+      .cup-img {
+        width: 80px;
+      }
+      .predict-btn {
+        font-size: 1.2rem;
+        padding: 12px 30px;
+      }
+      .multiplier-output {
+        font-size: 1.8rem;
+      }
+      .menu, .tools, .back-btn {
+        flex-direction: column;
+        align-items: center;
+      }
+      .popup {
+        width: 90%;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particleCanvas"></canvas>
+  <div class="glitch"></div>
+  <div class="container">
+    <div id="promoPopup" class="popup" style="display:none;">
+      <h2>🎁 Weekly Bonus: Earn +99 Coins</h2>
+      <button id="step1">Step 1: Follow Telegram</button><br>
+      <button id="step2" disabled>Step 2: Subscribe to YouTube</button><br>
+      <button id="step3" disabled>Step 3: Subscribe to Backup Channel</button><br>
+      <button id="startBtn" disabled>✅ Claim Bonus</button>
+    </div>
+    <div id="balancePopup" class="popup" style="display:none;">
+      <h2>⚠️ Insufficient Balance</h2>
+      <p>Earn more coins via Giveaways or Rewards!</p>
+    </div>
+    <h1>⚡ Falzz Hacks CyberHub <span>v1.0</span></h1>
+    <div class="balance-bar">Balance: <span id="balance">--</span> Coins</div>
+    <div class="menu" id="mainMenu">
+      <button onclick="showGame('dice')">🎲 Dice</button>
+      <button onclick="showGame('mines')">💣 Mines</button>
+      <button onclick="showGame('crash')">✈️ Crash</button>
+      <button onclick="showGame('thimble')">🥛 Thimble</button>
+    </div>
+
+    <div class="game-view" id="dice">
+      <div class="back-btn"><button onclick="goBack()">🔙 Back</button></div>
+      <h2 style="text-align:center; font-family: 'Orbitron', sans-serif;">🎲 Dice Predictor</h2>
+      <input type="range" id="target" min="1" max="100" value="50" oninput="document.getElementById('targetVal').textContent = this.value">
+      <p style="text-align:center">Win if roll ≥ <span id="targetVal">50</span></p>
+      <div class="multiplier-output" id="diceOutput">Roll the dice!</div>
+      <button class="predict-btn" id="diceBtn" onclick="predictDice()" data-timer="">Predict</button>
+    </div>
+
+    <div class="game-view" id="mines">
+      <div class="back-btn"><button onclick="goBack()">🔙 Back</button></div>
+      <h2 style="text-align:center; font-family: 'Orbitron', sans-serif;">💣 Mines Predictor</h2>
+      <label for="mineCount">Mines:</label>
+      <select id="mineCount">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+      </select>
+      <button class="predict-btn" id="minesBtn" onclick="predictMines()" data-timer="">Predict</button>
+      <div class="grid" id="mineGrid"></div>
+    </div>
+
+    <div class="game-view" id="crash">
+      <div class="back-btn"><button onclick="goBack()">🔙 Back</button></div>
+      <h2 style="text-align:center; font-family: 'Orbitron', sans-serif;">✈️ Crash Predictor</h2>
+      <div class="plane-animation" id="planeFly">✈️ Flying...</div>
+      <div class="multiplier-output" id="crashOutput">1.00x</div>
+      <button class="predict-btn" id="crashBtn" onclick="predictCrash()" data-timer="">Predict</button>
+    </div>
+
+    <div class="game-view" id="thimble">
+      <div class="back-btn"><button onclick="goBack()">🔙 Back</button></div>
+      <h2 style="text-align:center; font-family: 'Orbitron', sans-serif;">🥛 Thimble Predictor</h2>
+      <div class="cups-container">
+        <div class="cup-wrapper" onclick="revealCup(0)">
+          <img src="https://images2.imgbox.com/bf/da/1jqHnvyn_o.jpeg" class="cup-img" alt="Cup 1">
+          <span class="ball">⚽</span>
+        </div>
+        <div class="cup-wrapper" onclick="revealCup(1)">
+          <img src="https://images2.imgbox.com/bf/da/1jqHnvyn_o.jpeg" class="cup-img" alt="Cup 2">
+          <span class="ball">⚽</span>
+        </div>
+        <div class="cup-wrapper" onclick="revealCup(2)">
+          <img src="https://images2.imgbox.com/bf/da/1jqHnvyn_o.jpeg" class="cup-img" alt="Cup 3">
+          <span class="ball">⚽</span>
+        </div>
+      </div>
+      <button class="predict-btn" id="thimbleBtn" onclick="predictThimble()" data-timer="">Predict</button>
+    </div>
+
+    <div class="tools">
+      <h3>🎁 Cyber Tools</h3>
+      <script async="async" data-cfasync="false" src="//pl26710780.profitableratecpm.com/f123a6a67cbee1f3d91be0e112d6879e/invoke.js"></script>
+      <div id="container-f123a6a67cbee1f3d91be0e112d6879e"></div>
+      <button onclick="window.location.href='giveaway.html'">🎁 Giveaway</button>
+      <button onclick="window.location.href='earn.html'">📋 Earn Rewards</button>
+    </div>
+
+    <div class="ad-tips">
+      🧠 <strong>Lost money gambling or trading online?</strong> You're not alone. Thousands of US users face crypto frauds, casino losses, and trading failures daily.<br><br>
+      🛡️ <strong>Good news:</strong> Verified <strong>loss recovery programs in the USA</strong> help recover funds from online gambling sites, crypto exchanges, and fake brokers.<br><br>
+      ✅ Services like <strong>gambling loss insurance</strong> and <strong>fraud protection platforms</strong> are legally available in many US states. Recover lost Bitcoin, Ethereum, or blocked casino withdrawals securely.<br><br>
+      💸 Don’t fall for scams again. Learn how to:
+      <ul>
+        <li>🧾 File a gambling loss claim in the US</li>
+        <li>🪙 Recover stolen crypto or blocked withdrawals</li>
+        <li>📊 Use AI-based investment insurance for risk control</li>
+        <li>🔒 Secure future bets with loss-proof tools</li>
+      </ul>
+      🎁 Try safer options! Join <strong>daily giveaways</strong> or complete tasks to earn coins and access <strong>loss recovery, refund help, and risk protection</strong> resources.<br><br>
+      📍 Available in the United States. No upfront cost. <strong>Protect your digital wallet today.</strong>
+    </div>
+  </div>
+
+  <script>
+    const userId = localStorage.getItem("username") || "guest";
+
+    // Particle Background Animation
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const particles = [];
+    const particleCount = 100;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 1;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 0.5 - 0.25;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.size > 0.2) this.size -= 0.01;
+        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+      }
+      draw() {
+        ctx.fillStyle = '#00ffcc';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let particle of particles) {
+        particle.update();
+        particle.draw();
+        if (particle.size <= 0.2) {
+          particles.splice(particles.indexOf(particle), 1);
+          particles.push(new Particle());
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Promo Popup Logic
+    fetch("https://thunderbackend.onrender.com/should-show-promo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.showPromo) {
+        document.getElementById("promoPopup").style.display = "block";
+      }
+    });
+
+    function openWithFallback(appUrl, webUrl, fallbackTime = 2000) {
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.src = appUrl;
+      document.body.appendChild(iframe);
+      setTimeout(() => {
+        window.open(webUrl, "_blank");
+        document.body.removeChild(iframe);
+      }, fallbackTime);
+    }
+
+    document.getElementById("step1").onclick = () => {
+      openWithFallback('tg://resolve?domain=Thunder28king', 'https://t.me/Thunder28king');
+      document.getElementById("step2").disabled = false;
+    };
+
+    document.getElementById("step2").onclick = () => {
+      openWithFallback('vnd.youtube://watch?v=_sHJxPujpVc', 'https://www.youtube.com/watch?v=_sHJxPujpVc');
+      document.getElementById("step3").disabled = false;
+    };
+
+    document.getElementById("step3").onclick = () => {
+      openWithFallback('vnd.youtube://watch?v=rsbozQcpoO8', 'https://www.youtube.com/watch?v=rsbozQcpoO8');
+      document.getElementById("startBtn").disabled = false;
+    };
+
+    document.getElementById("startBtn").onclick = async () => {
+      const res = await fetch("https://thunderbackend.onrender.com/complete-promo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert("🎉 You earned +99 coins!");
+        document.getElementById("promoPopup").style.display = "none";
+        updateBalance();
+      } else {
+        alert("⚠️ " + (data.reason || "Already claimed this week"));
+        document.getElementById("promoPopup").style.display = "none";
+      }
+    };
+
+    let globalCooldown = false;
+
+    function updateBalance() {
+      fetch("https://thunderbackend.onrender.com/get-balance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId })
+      }).then(res => res.json()).then(data => {
+        document.getElementById("balance").textContent = data.balance ?? 0;
+      });
+    }
+
+    async function hasEnoughBalance() {
+      const res = await fetch("https://thunderbackend.onrender.com/get-balance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId })
+      });
+      const data = await res.json();
+      if (!data.balance || data.balance < 5) {
+        document.getElementById("balancePopup").style.display = "flex";
+        setTimeout(() => document.getElementById("balancePopup").style.display = "none", 3000);
+        return false;
+      }
+      return true;
+    }
+
+    function showGame(id) {
+      document.querySelectorAll('.game-view').forEach(el => el.style.display = 'none');
+      document.getElementById("mainMenu").style.display = 'none';
+      document.getElementBy合金
+      document.getElementById(id).style.display = 'block';
+    }
+
+    function goBack() {
+      document.querySelectorAll('.game-view').forEach(el => el.style.display = 'none');
+      document.getElementById("mainMenu").style.display = 'flex';
+    }
+
+    function cooldownAllButtons() {
+      globalCooldown = true;
+      const buttons = document.querySelectorAll('.predict-btn');
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        let seconds = 8;
+        const interval = setInterval(() => {
+          btn.setAttribute('data-timer', `⏳ Wait ${seconds}s`);
+          if (--seconds < 0) {
+            clearInterval(interval);
+            btn.disabled = false;
+            btn.setAttribute('data-timer', '');
+            globalCooldown = false;
+          }
+        }, 1000);
+      });
+    }
+
+    function fisherYatesShuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    async function predictDice() {
+      if (globalCooldown || !(await hasEnoughBalance())) return;
+      cooldownAllButtons();
+      const target = parseInt(document.getElementById("target").value);
+      const values = fisherYatesShuffle([...Array(101).keys()]);
+      const result = values[Math.floor(Math.random() * values.length)];
+      document.getElementById("diceOutput").textContent = result >= target ? `✅ You Win! (${result})` : `❌ You Lose! (${result})`;
+      await fetch("https://thunderbackend.onrender.com/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, game: "dice", result: { number: result } })
+      });
+      updateBalance();
+    }
+
+    async function predictMines() {
+      if (!(await hasEnoughBalance()) || globalCooldown) return;
+      cooldownAllButtons();
+      const count = parseInt(document.getElementById("mineCount").value);
+      const all = [...Array(25).keys()];
+      fisherYatesShuffle(all);
+      const mine = all.slice(0, count);
+      const safe = all.slice(count);
+      const predict = safe.slice(0, Math.floor(Math.random() * 4) + 1);
+      const grid = document.getElementById("mineGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 25; i++) {
+        const div = document.createElement("div");
+        div.className = "tile";
+        div.textContent = i + 1;
+        grid.appendChild(div);
+      }
+      for (let i = 0; i < predict.length; i++) {
+        await new Promise(r => setTimeout(r, 500));
+        grid.children[predict[i]].classList.add("safe");
+      }
+      alert("✅ Good time to cashout!");
+      await fetch("https://thunderbackend.onrender.com/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, game: "mines", result: { safeTiles: predict.length } })
+      });
+      updateBalance();
+    }
+
+    async function predictCrash() {
+      if (!(await hasEnoughBalance()) || globalCooldown) return;
+      cooldownAllButtons();
+      const values = Array.from({ length: 300 }, (_, i) => (1 + i * 0.01).toFixed(2));
+      const shuffled = fisherYatesShuffle(values);
+      const target = parseFloat(shuffled[Math.floor(Math.random() * shuffled.length)]);
+      let current = 1.00;
+      const output = document.getElementById("crashOutput");
+      const plane = document.getElementById("planeFly");
+      plane.style.display = 'block';
+      const interval = setInterval(() => {
+        current += 0.01;
+        output.textContent = `${current.toFixed(2)}x`;
+        if (current.toFixed(2) >= target) {
+          clearInterval(interval);
+          plane.style.display = 'none';
+          updateBalance();
+        }
+      }, 60);
+      await fetch("https://thunderbackend.onrender.com/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, game: "crash", result: { multiplier: target } })
+      });
+    }
+
+    function revealCup(index) {
+      if (globalCooldown) return;
+      const cups = document.querySelectorAll('.cup-wrapper');
+      cups.forEach(c => c.classList.remove('revealed'));
+      cups[index].classList.add('revealed');
+    }
+
+    async function predictThimble() {
+  if (!(await hasEnoughBalance()) || globalCooldown) return;
+  cooldownAllButtons();
+  const cups = document.querySelectorAll('.cup-wrapper');
+  
+  // Reset cup states
+  cups.forEach(c => {
+    c.classList.remove('revealed');
+    c.classList.add('shuffling');
+  });
+
+  // Enhanced shuffle system with multiple swap iterations
+  let cupPositions = [0, 1, 2];
+  const swapCount = 10; // Number of swaps for realistic shuffling
+  for (let i = 0; i < swapCount; i++) {
+    const idx1 = crypto.getRandomValues(new Uint32Array(1))[0] % 3;
+    const idx2 = crypto.getRandomValues(new Uint32Array(1))[0] % 3;
+    if (idx1 !== idx2) {
+      [cupPositions[idx1], cupPositions[idx2]] = [cupPositions[idx2], cupPositions[idx1]];
+    }
+  }
+
+  // Select random ball position using crypto for secure randomness
+  const ballPos = cupPositions[crypto.getRandomValues(new Uint32Array(1))[0] % 3];
+
+  // Simulate shuffle animation with staggered transitions
+  setTimeout(() => {
+    cups.forEach((c, index) => {
+      c.classList.remove('shuffling');
+      if (index === ballPos) {
+        c.classList.add('revealed');
+      }
+    });
+    updateBalance();
+  }, 2000); // Increased to 2s for more visible shuffling
+
+  // Send result to backend
+  fetch("https://thunderbackend.onrender.com/predict", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId, game: "thimble", result: { ballUnder: ballPos } })
+  });
+}
+
+// Initial balance update
+updateBalance();
+  </script>
+</body>
+</html>
